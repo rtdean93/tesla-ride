@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a0f">
+<title>Bobby's Electric Ride</title>
+<style>
+:root{--bg:#090a0f;--red:#e31937;--red2:#ff2a48;--accent:var(--red2);--text:#f4f5f8;--muted:#9aa0b0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;transition:background .6s}
+body.plaid{--accent:#7b5cff}
+.stars{position:fixed;inset:0;background-image:radial-gradient(1px 1px at 10% 20%,#fff6,transparent),radial-gradient(1px 1px at 30% 70%,#fff5,transparent),radial-gradient(1.5px 1.5px at 55% 15%,#fff7,transparent),radial-gradient(1px 1px at 75% 45%,#fff5,transparent),radial-gradient(1px 1px at 90% 25%,#fff6,transparent),radial-gradient(1px 1px at 45% 55%,#fff4,transparent),radial-gradient(1px 1px at 20% 40%,#fff5,transparent);opacity:.7}
+.glow{position:fixed;left:50%;top:-30vh;width:120vw;height:80vh;transform:translateX(-50%);background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 35%,transparent),transparent 65%);transition:background .6s;pointer-events:none}
+.wrap{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:2.2vh 3vw 0}
+header{display:flex;align-items:center;gap:1.6vw}
+.emblem{width:clamp(64px,9vh,110px);height:clamp(64px,9vh,110px);cursor:pointer;flex:none;filter:drop-shadow(0 0 10px var(--accent));transition:transform .25s}
+.emblem:active{transform:scale(.92)}
+.bolt{animation:pulse 2.4s ease-in-out infinite;transform-origin:50% 50%}
+.ring{transform-origin:60px 60px;animation:spin 14s linear infinite}
+@keyframes pulse{0%,100%{opacity:1;filter:drop-shadow(0 0 4px var(--accent))}50%{opacity:.8;filter:drop-shadow(0 0 16px var(--accent))}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.zap .emblem{animation:shake .6s}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg) scale(1.15)}40%{transform:rotate(12deg) scale(1.2)}60%{transform:rotate(-8deg) scale(1.1)}80%{transform:rotate(6deg)}}
+h1{margin:0;font-size:clamp(22px,4.4vh,44px);letter-spacing:.04em;font-weight:700}
+h1 span{color:var(--accent);transition:color .6s}
+.tag{margin:.4vh 0 0;font-size:clamp(14px,2.6vh,24px);color:var(--muted);min-height:1.4em;transition:opacity .35s}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;align-content:center;padding:1.5vh 0}
+.stat{background:linear-gradient(160deg,#14161f,#0c0d14);border:1px solid #232634;border-top:3px solid var(--accent);border-radius:14px;padding:1.8vh 1.2vw;text-align:center;cursor:pointer;transition:transform .2s,border-color .6s,box-shadow .3s;user-select:none}
+.stat:active{transform:scale(.97)}
+.stat.boost{box-shadow:0 0 22px color-mix(in srgb,var(--accent) 60%,transparent)}
+.val{font-size:clamp(22px,5.2vh,52px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.lbl{margin-top:.6vh;font-size:clamp(11px,1.9vh,17px);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.road{position:relative;height:32vh;overflow:hidden}
+.roadsvg{position:absolute;inset:0;width:100%;height:100%}
+.rungs{animation:rungmove 2.2s ease-in infinite}
+.dashes{animation:dashmove 1.1s linear infinite}
+body.plaid .rungs{animation-duration:.7s}body.plaid .dashes{animation-duration:.32s}
+@keyframes rungmove{from{transform:translateY(0)}to{transform:translateY(30px)}}
+@keyframes dashmove{from{transform:translateY(-10px)}to{transform:translateY(45px)}}
+.horizon{position:absolute;left:0;right:0;top:0;height:3px;background:var(--accent);box-shadow:0 0 18px 4px var(--accent);transition:background .6s,box-shadow .6s}
+.road .fade{position:absolute;left:0;right:0;top:0;height:30%;background:linear-gradient(180deg,var(--bg) 0%,transparent 100%);pointer-events:none}
+body.rainbow .roadsvg{animation:rainbow 2s linear infinite}
+.controls{position:absolute;z-index:3;right:3vw;bottom:3vh;display:flex;gap:1vw}
+button{font:inherit;font-weight:700;font-size:clamp(14px,2.4vh,22px);padding:1.4vh 1.6vw;border-radius:999px;border:2px solid var(--accent);background:#0d0f16cc;color:var(--text);cursor:pointer;transition:background .3s,color .3s,border-color .6s}
+button.on{background:var(--accent);color:#fff;box-shadow:0 0 24px var(--accent)}
+.toast{position:fixed;z-index:5;left:50%;top:46%;transform:translate(-50%,-50%) scale(.8);background:#0d0f16ee;border:2px solid var(--accent);border-radius:18px;padding:2.4vh 3vw;font-size:clamp(20px,4vh,40px);font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;box-shadow:0 0 40px color-mix(in srgb,var(--accent) 50%,transparent)}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.flash{position:fixed;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .5s}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+body.rainbow .horizon{animation:rainbow 2s linear infinite}
+body.rainbow .ring{stroke:url(#rb)}
+@keyframes rainbow{to{filter:hue-rotate(360deg)}}
+.cow{position:fixed;z-index:6;font-size:clamp(40px,9vh,90px);bottom:18vh;left:-15vw;pointer-events:none;opacity:0}
+.cow.go{animation:cowrun 3.2s linear forwards}
+@keyframes cowrun{0%{left:-15vw;opacity:1;transform:translateY(0)}25%{transform:translateY(-4vh)}50%{transform:translateY(0)}75%{transform:translateY(-4vh)}100%{left:110vw;opacity:1;transform:translateY(0)}}
+footer{position:absolute;z-index:3;left:3vw;bottom:1.4vh;font-size:clamp(10px,1.5vh,13px);color:#5d6273}
+@media (max-width:760px) and (orientation:portrait){main{grid-template-columns:repeat(2,1fr)}body{overflow:auto}.road{height:24vh}}
+@media (prefers-reduced-motion:reduce){.rungs,.dashes,.ring,.bolt{animation-duration:6s}}
+</style>
+</head>
+<body>
+<div class="stars"></div><div class="glow"></div><div class="flash" id="flash"></div>
+<div class="wrap">
+  <header>
+    <svg class="emblem" id="emblem" viewBox="0 0 120 120" role="img" aria-label="Electric emblem, tap for a surprise">
+      <defs>
+        <linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2a48"/><stop offset=".5" stop-color="#3ad1ff"/><stop offset="1" stop-color="#9bff5c"/></linearGradient>
+      </defs>
+      <circle cx="60" cy="60" r="54" fill="none" stroke="#232634" stroke-width="4"/>
+      <circle class="ring" cx="60" cy="60" r="54" fill="none" stroke="#e31937" stroke-width="4" stroke-dasharray="60 280" stroke-linecap="round"/>
+      <path class="bolt" d="M66 14 L34 66 H56 L50 106 L88 50 H64 Z" fill="#ff2a48" stroke="#ff6b80" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <h1>BOBBY'S <span>ELECTRIC RIDE</span></h1>
+      <p class="tag" id="tag">Zero Gas. Instant Torque.</p>
+    </div>
+  </header>
+  <main>
+    <div class="stat" data-base="0–60" data-boost="Ludicrous" data-sub="in about 4.8 sec" data-bsub="hold on tight"><div class="val">0–60</div><div class="lbl">in about 4.8 sec</div></div>
+    <div class="stat" data-base="250 kW" data-boost="MAX" data-sub="Supercharging peak" data-bsub="electrons at full blast"><div class="val">250 kW</div><div class="lbl">Supercharging peak</div></div>
+    <div class="stat" data-base="0" data-boost="0" data-sub="gas station stops" data-bsub="and counting…"><div class="val">0</div><div class="lbl">gas station stops</div></div>
+    <div class="stat" data-base="⚡ Instant" data-boost="⚡⚡⚡" data-sub="torque, all the time" data-bsub="physics approved"><div class="val">⚡ Instant</div><div class="lbl">torque, all the time</div></div>
+  </main>
+  <div class="road"><svg class="roadsvg" viewBox="0 0 1600 320" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12141d"/><stop offset="1" stop-color="#05060a"/></linearGradient>
+        <clipPath id="rc"><polygon points="640,0 960,0 1500,320 100,320"/></clipPath>
+      </defs>
+      <polygon points="640,0 960,0 1500,320 100,320" fill="url(#rg)"/>
+      <g clip-path="url(#rc)" class="gridlines" stroke="var(--accent)" stroke-opacity=".28" stroke-width="2">
+        <line x1="800" y1="0" x2="-400" y2="320"/><line x1="800" y1="0" x2="2000" y2="320"/>
+      </g>
+      <g clip-path="url(#rc)" class="rungs" stroke="var(--accent)" stroke-opacity=".55" stroke-width="3">
+        <line x1="0" y1="14" x2="1600" y2="14"/><line x1="0" y1="40" x2="1600" y2="40"/><line x1="0" y1="76" x2="1600" y2="76"/>
+        <line x1="0" y1="124" x2="1600" y2="124"/><line x1="0" y1="186" x2="1600" y2="186"/><line x1="0" y1="252" x2="1600" y2="252"/>
+      </g>
+      <g class="dashes" stroke="#fff" stroke-opacity=".85" stroke-width="8" stroke-linecap="round">
+        <line x1="800" y1="6" x2="800" y2="22"/><line x1="800" y1="44" x2="800" y2="70"/><line x1="800" y1="90" x2="800" y2="130"/>
+        <line x1="800" y1="150" x2="800" y2="205"/><line x1="800" y1="225" x2="800" y2="300"/>
+      </g>
+      <line x1="640" y1="0" x2="100" y2="320" stroke="var(--accent)" stroke-width="5"/>
+      <line x1="960" y1="0" x2="1500" y2="320" stroke="var(--accent)" stroke-width="5"/>
+    </svg><div class="horizon"></div><div class="fade"></div></div></div>
+</div>
+<div class="controls"><button id="plaid">⚡ PLAID MODE</button></div>
+<div class="toast" id="toast"></div>
+<div class="cow" id="cow">🐄🔔</div>
+<footer>A personal fan dashboard for Bobby's Model Y. Not affiliated with Tesla, Inc.</footer>
+<script>
+(function(){
+  var body=document.body, tag=document.getElementById('tag'), toast=document.getElementById('toast'), flash=document.getElementById('flash');
+  var tags=["Zero Gas. Instant Torque.","Powered by Electrons.","Fill up at home. Drive forever.","The best part is no gas station.","Quiet car. Loud grin."];
+  var ti=0;
+  setInterval(function(){tag.style.opacity=0;setTimeout(function(){ti=(ti+1)%tags.length;tag.textContent=tags[ti];tag.style.opacity=1;},350);},4000);
+  var tt;
+  function say(msg,ms){toast.textContent=msg;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show');},ms||2600);}
+
+  // Plaid mode
+  var plaid=document.getElementById('plaid');
+  plaid.addEventListener('click',function(){
+    var on=body.classList.toggle('plaid');
+    plaid.classList.toggle('on',on);
+    plaid.textContent=on?'🏁 CRUISE MODE':'⚡ PLAID MODE';
+    if(on){flash.classList.remove('go');void flash.offsetWidth;flash.classList.add('go');say('PLAID MODE ENGAGED ⚡');}
+    else say('Back to cruising 😎');
+  });
+
+  // Emblem easter egg: tap 3x
+  var taps=0, last=0, rainbowTimer;
+  document.getElementById('emblem').addEventListener('click',function(){
+    var now=Date.now(); taps=(now-last<1500)?taps+1:1; last=now;
+    body.classList.remove('zap'); void body.offsetWidth; body.classList.add('zap');
+    if(taps>=3){
+      taps=0;
+      var cow=document.getElementById('cow');
+      body.classList.add('rainbow');
+      cow.classList.remove('go'); void cow.offsetWidth; cow.classList.add('go');
+      say('Welcome aboard, Bobby! 🌈🐄 Rainbow Road + Cowbell Mode',3800);
+      clearTimeout(rainbowTimer);
+      rainbowTimer=setTimeout(function(){body.classList.remove('rainbow');},8000);
+    } else {
+      say(taps===1?'Zap! ⚡':'One more…',900);
+    }
+  });
+
+  // Stat boost toggle
+  Array.prototype.forEach.call(document.querySelectorAll('.stat'),function(s){
+    s.addEventListener('click',function(){
+      var b=s.classList.toggle('boost');
+      s.querySelector('.val').textContent=b?s.dataset.boost:s.dataset.base;
+      s.querySelector('.lbl').textContent=b?s.dataset.bsub:s.dataset.sub;
+    });
+  });
+})();
+</script>
+</body>
+</html>
